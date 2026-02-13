@@ -1,0 +1,2868 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OpenClaw 完整操作手册 - 大师级指南</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #1e40af;
+            --accent-color: #f59e0b;
+            --bg-color: #ffffff;
+            --text-color: #1f2937;
+            --code-bg: #f3f4f6;
+            --border-color: #e5e7eb;
+            --sidebar-bg: #f9fafb;
+            --link-color: #2563eb;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --error-color: #ef4444;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-color: #111827;
+                --text-color: #f9fafb;
+                --code-bg: #1f2937;
+                --border-color: #374151;
+                --sidebar-bg: #1f2937;
+            }
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: var(--bg-color);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* 侧边栏 */
+        .sidebar {
+            width: 280px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            padding: 2rem 1rem;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        .sidebar-header h1 {
+            font-size: 1.25rem;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-header .version {
+            font-size: 0.875rem;
+            color: var(--text-color);
+            opacity: 0.7;
+        }
+
+        .nav-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .nav-section-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-color);
+            opacity: 0.6;
+            margin-bottom: 0.5rem;
+            padding: 0 0.5rem;
+        }
+
+        .nav-link {
+            display: block;
+            padding: 0.5rem;
+            color: var(--text-color);
+            text-decoration: none;
+            border-radius: 0.375rem;
+            transition: all 0.2s;
+            margin-bottom: 0.25rem;
+        }
+
+        .nav-link:hover {
+            background: var(--code-bg);
+            color: var(--primary-color);
+        }
+
+        .nav-link.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* 二级菜单 */
+        .nav-item-with-children > .nav-link {
+            font-weight: 600;
+        }
+
+        .nav-children {
+            margin-left: 0.75rem;
+            margin-bottom: 0.5rem;
+            padding-left: 0.5rem;
+            border-left: 2px solid var(--border-color);
+        }
+
+        .nav-link-sub {
+            display: block;
+            padding: 0.35rem 0.5rem;
+            color: var(--text-color);
+            text-decoration: none;
+            border-radius: 0.25rem;
+            transition: all 0.2s;
+            margin-bottom: 0.15rem;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .nav-link-sub:hover {
+            background: var(--code-bg);
+            color: var(--primary-color);
+            opacity: 1;
+        }
+
+        .nav-link-sub.active {
+            background: rgba(37, 99, 235, 0.15);
+            color: var(--primary-color);
+        }
+
+        /* 主内容区 */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 2rem 3rem;
+            max-width: 1200px;
+        }
+
+        /* 标题样式 */
+        h1 {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 3px solid var(--primary-color);
+        }
+
+        h2 {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-top: 3rem;
+            margin-bottom: 1rem;
+            padding-top: 1rem;
+            scroll-margin-top: 2rem;
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            color: var(--secondary-color);
+            margin-top: 2rem;
+            scroll-margin-top: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        h4 {
+            font-size: 1.25rem;
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        /* 段落和列表 */
+        p {
+            margin-bottom: 1rem;
+        }
+
+        ul, ol {
+            margin-left: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        li {
+            margin-bottom: 0.5rem;
+        }
+
+        /* 代码块 */
+        pre {
+            background: var(--code-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            overflow-x: auto;
+            margin: 1rem 0;
+        }
+
+        code {
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 0.875rem;
+        }
+
+        pre code {
+            background: transparent;
+            padding: 0;
+        }
+
+        /* 内联代码 */
+        :not(pre) > code {
+            background: var(--code-bg);
+            padding: 0.2rem 0.4rem;
+            border-radius: 0.25rem;
+            font-size: 0.875rem;
+        }
+
+        /* 表格 */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.5rem 0;
+        }
+
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background: var(--code-bg);
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: var(--code-bg);
+        }
+
+        /* 警告框 */
+        .alert {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin: 1rem 0;
+            border-left: 4px solid;
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.1);
+            border-color: var(--success-color);
+            color: var(--success-color);
+        }
+
+        .alert-warning {
+            background: rgba(245, 158, 11, 0.1);
+            border-color: var(--warning-color);
+            border-left-color: var(--warning-color);
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: var(--error-color);
+        }
+
+        .alert-info {
+            background: rgba(37, 99, 235, 0.1);
+            border-color: var(--primary-color);
+        }
+
+        /* 徽章 */
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        .badge-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .badge-warning {
+            background: var(--warning-color);
+            color: white;
+        }
+
+        /* 引用 */
+        blockquote {
+            border-left: 4px solid var(--primary-color);
+            padding-left: 1rem;
+            margin: 1rem 0;
+            color: var(--text-color);
+            opacity: 0.8;
+            font-style: italic;
+        }
+
+        /* 分隔线 */
+        hr {
+            border: none;
+            border-top: 2px solid var(--border-color);
+            margin: 2rem 0;
+        }
+
+        /* 快速参考卡片 */
+        .quick-ref-card {
+            background: var(--code-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            transition: all 0.3s;
+        }
+
+        .quick-ref-card:hover {
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .quick-ref-card h4 {
+            margin-top: 0;
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .quick-ref-card p {
+            margin-bottom: 0.75rem;
+        }
+
+        .quick-ref-card ul {
+            margin-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .quick-ref-card pre {
+            margin-top: 1rem;
+        }
+
+        /* 案例卡片 */
+        .use-case-card {
+            background: linear-gradient(135deg, var(--code-bg) 0%, var(--bg-color) 100%);
+            border-left: 4px solid var(--primary-color);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+        }
+
+        .use-case-card h4 {
+            color: var(--primary-color);
+            margin-top: 0;
+        }
+
+        /* 技能类别标题 */
+        .skill-category {
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 2px solid var(--border-color);
+        }
+
+        /* 检查清单 */
+        .checklist {
+            list-style: none;
+            margin-left: 0;
+        }
+
+        .checklist li {
+            padding: 0.5rem 0;
+        }
+
+        .checklist li:before {
+            content: "☐ ";
+            margin-right: 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        .checklist li.checked:before {
+            content: "☑ ";
+            color: var(--success-color);
+        }
+
+        /* 返回顶部按钮 */
+        .back-to-top {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+
+        .back-to-top:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+
+        .back-to-top.show {
+            display: flex;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 1rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            h2 {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* 打印样式 */
+        @media print {
+            .sidebar {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .back-to-top {
+                display: none;
+            }
+        }
+
+        /* 搜索框 */
+        .search-box {
+            margin-bottom: 1rem;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.375rem;
+            background: var(--bg-color);
+            color: var(--text-color);
+        }
+    </style>
+</head>
+<body>
+    <!-- 侧边栏导航 -->
+    <nav class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h1>🦞 OpenClaw</h1>
+            <div class="version">v2026.2.9</div>
+        </div>
+        
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="搜索...">
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">主要内容</div>
+            <a href="#intro" class="nav-link">简介与架构</a>
+            <a href="#installation" class="nav-link">安装与配置</a>
+            <a href="#basics" class="nav-link">基础使用</a>
+            <a href="#channels" class="nav-link">通道配置</a>
+            <a href="#models" class="nav-link">模型配置</a>
+            <a href="#skills" class="nav-link">技能系统</a>
+            <div class="nav-item-with-children">
+                <a href="#skills-detailed" class="nav-link">技能详解</a>
+                <div class="nav-children">
+                    <a href="#skill-dev" class="nav-link-sub">开发者工具类</a>
+                    <a href="#skill-productivity" class="nav-link-sub">生产力工具类</a>
+                    <a href="#skill-comm" class="nav-link-sub">通信工具类</a>
+                    <a href="#skill-home" class="nav-link-sub">智能家居类</a>
+                    <a href="#skill-data" class="nav-link-sub">数据分析类</a>
+                    <a href="#skill-content" class="nav-link-sub">内容创作类</a>
+                    <a href="#skill-research" class="nav-link-sub">研究工具类</a>
+                    <a href="#skill-monitor" class="nav-link-sub">监控工具类</a>
+                    <a href="#skill-install" class="nav-link-sub">发现与安装</a>
+                    <a href="#bundled-skills-49" class="nav-link-sub">内置技能(49项)</a>
+                </div>
+            </div>
+            <a href="#advanced" class="nav-link">高级功能</a>
+            <a href="#troubleshooting" class="nav-link">故障排除</a>
+            <a href="#best-practices" class="nav-link">最佳实践</a>
+            <a href="#faq" class="nav-link">常见问题</a>
+            <div class="nav-item-with-children">
+                <a href="#use-cases" class="nav-link">实践案例</a>
+                <div class="nav-children">
+                    <a href="#uc-business" class="nav-link-sub">一、业务运营自动化</a>
+                    <a href="#uc-dev" class="nav-link-sub">二、开发工作流自动化</a>
+                    <a href="#uc-content" class="nav-link-sub">三、内容与营销自动化</a>
+                    <a href="#uc-productivity" class="nav-link-sub">四、个人生产力提升</a>
+                    <a href="#uc-smarthome" class="nav-link-sub">五、智能家居与基础设施</a>
+                    <a href="#uc-life" class="nav-link-sub">六、生活场景应用</a>
+                    <a href="#uc-multiagent" class="nav-link-sub">七、多代理协作</a>
+                    <a href="#uc-learning" class="nav-link-sub">学习路径与资源</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">快速参考</div>
+            <a href="#quick-start" class="nav-link">快速开始</a>
+            <a href="#commands" class="nav-link">常用命令</a>
+            <a href="#config-files" class="nav-link">配置文件</a>
+            <a href="#checklist" class="nav-link">检查清单</a>
+        </div>
+    </nav>
+
+    <!-- 主内容 -->
+    <main class="main-content">
+        <h1>OpenClaw 完整操作手册 - 大师级指南</h1>
+        <p style="font-size: 1.125rem; color: var(--text-color); opacity: 0.8; margin-bottom: 2rem;">
+            🦞 OpenClaw 2026.2.9 — 你的 AI 工作助手完整指南
+        </p>
+
+        <!-- 简介与架构 -->
+        <section id="intro">
+            <h2>📚 简介与架构</h2>
+            
+            <h3>什么是 OpenClaw？</h3>
+            <p>OpenClaw 是一个强大的 AI 工作助手平台，结合了三个核心架构层：</p>
+            <ol>
+                <li><strong>消息网关（Messaging Gateway）</strong>：连接到 Telegram、WhatsApp、Discord 等通信渠道</li>
+                <li><strong>智能代理（Agent Runtime）</strong>：能够规划、执行和验证多步骤任务，具备状态持久化能力</li>
+                <li><strong>技能系统（Skills System）</strong>：可扩展的能力系统，具有最小权限设计</li>
+            </ol>
+
+            <h3>核心特性</h3>
+            <ul>
+                <li>✅ 多通道支持（Telegram、WhatsApp、Discord 等）</li>
+                <li>✅ 多模型支持（OpenAI、Anthropic、本地模型等）</li>
+                <li>✅ 技能扩展系统</li>
+                <li>✅ 可配置的记忆系统</li>
+                <li>✅ 主动工作流</li>
+                <li>✅ 人工介入控制</li>
+                <li>✅ 选择性集成</li>
+            </ul>
+        </section>
+
+        <!-- 安装与配置 -->
+        <section id="installation">
+            <h2>🔧 安装与配置</h2>
+
+            <h3>系统要求</h3>
+            <ul>
+                <li><strong>操作系统</strong>：macOS（推荐）、Linux、Windows</li>
+                <li><strong>Node.js</strong>：v25.x 或更高版本（⚠️ 重要：v22 及以下版本存在 Telegram API 兼容性问题）</li>
+                <li><strong>内存</strong>：建议 4GB 以上</li>
+                <li><strong>网络</strong>：需要访问 AI 模型 API（如需要代理，请配置）</li>
+            </ul>
+
+            <h3>步骤 1：安装 Node.js</h3>
+            
+            <h4>检查当前版本</h4>
+            <pre><code class="language-bash">node --version</code></pre>
+
+            <h4>如果版本低于 v25，需要升级</h4>
+            
+            <div class="alert alert-info">
+                <strong>方法 1：使用 fnm（推荐）</strong>
+            </div>
+            <pre><code class="language-bash"># 安装 fnm
+curl -fsSL https://fnm.vercel.app/install | bash
+
+# 重新加载 shell
+source ~/.zshrc  # 或 source ~/.bashrc
+
+# 安装 Node.js 25
+fnm install 25
+fnm use 25
+
+# 验证
+node --version  # 应该显示 v25.x.x</code></pre>
+
+            <div class="alert alert-info">
+                <strong>方法 2：手动安装</strong>
+            </div>
+            <ol>
+                <li>访问 https://nodejs.org/dist/v25.6.1/</li>
+                <li>下载 <code>node-v25.6.1-darwin-arm64.tar.gz</code>（macOS Apple Silicon）</li>
+                <li>解压到 <code>~/.nodejs/</code></li>
+                <li>创建符号链接：
+                    <pre><code class="language-bash">ln -sfn ~/.nodejs/node-v25.6.1-darwin-arm64/bin/node ~/.local/bin/node
+ln -sfn ~/.nodejs/node-v25.6.1-darwin-arm64/bin/npm ~/.local/bin/npm</code></pre>
+                </li>
+            </ol>
+
+            <div class="alert alert-info">
+                <strong>方法 3：使用 Homebrew</strong>
+            </div>
+            <pre><code class="language-bash">brew install node@25
+# 或
+brew install fnm
+fnm install 25
+fnm use 25</code></pre>
+
+            <h3>步骤 2：安装 OpenClaw</h3>
+            <pre><code class="language-bash">npm install -g openclaw@latest</code></pre>
+
+            <div class="alert alert-warning">
+                <strong>如果遇到 Git SSH 权限问题</strong>，配置 Git 使用 HTTPS：
+                <pre><code class="language-bash">git config --global url."https://github.com/".insteadOf ssh://git@github.com/
+git config --global url."https://".insteadOf git@</code></pre>
+            </div>
+
+            <h3>步骤 3：初始化配置</h3>
+            <pre><code class="language-bash"># 运行配置向导
+openclaw configure
+
+# 或使用交互式设置
+openclaw onboard</code></pre>
+
+            <h3>步骤 4：验证安装</h3>
+            <pre><code class="language-bash"># 检查版本
+openclaw --version
+
+# 诊断配置
+openclaw doctor
+
+# 自动修复配置问题
+openclaw doctor --fix</code></pre>
+        </section>
+
+        <!-- 基础使用 -->
+        <section id="basics">
+            <h2>🚀 基础使用</h2>
+
+            <h3>核心命令</h3>
+
+            <h4>1. 配置诊断与修复</h4>
+            <pre><code class="language-bash"># 查看配置状态
+openclaw doctor
+
+# 自动修复配置问题
+openclaw doctor --fix
+
+# 详细诊断
+openclaw doctor -v</code></pre>
+
+            <h4>2. Gateway 管理</h4>
+            <p>Gateway 是 OpenClaw 的核心服务，负责处理所有消息通道。</p>
+            <pre><code class="language-bash"># 启动 gateway（前台运行）
+openclaw gateway start
+
+# 启动 gateway（后台运行）
+openclaw gateway start --daemon
+
+# 查看 gateway 状态
+openclaw gateway status
+
+# 重启 gateway
+openclaw gateway restart
+
+# 停止 gateway
+openclaw gateway stop
+
+# 查看日志
+openclaw gateway logs
+
+# 前台运行并显示详细日志
+openclaw gateway start --foreground</code></pre>
+
+            <h4>3. Agent 管理</h4>
+            <pre><code class="language-bash"># 发送消息给 agent
+openclaw agent "你的问题"
+
+# 指定思考级别
+openclaw agent "你的问题" --think 0  # 快速响应
+openclaw agent "你的问题" --think 1  # 标准思考
+openclaw agent "你的问题" --think 2  # 深度思考</code></pre>
+
+            <h4>4. 配置管理</h4>
+            <pre><code class="language-bash"># 交互式配置
+openclaw configure
+
+# 查看当前配置
+cat ~/.openclaw/openclaw.json
+
+# 编辑配置（使用你喜欢的编辑器）
+nano ~/.openclaw/openclaw.json
+# 或
+code ~/.openclaw/openclaw.json</code></pre>
+        </section>
+
+        <!-- 通道配置 -->
+        <section id="channels">
+            <h2>📡 通道配置</h2>
+
+            <h3>Telegram 配置</h3>
+
+            <h4>1. 获取 Bot Token</h4>
+            <ol>
+                <li>在 Telegram 中搜索 <code>@BotFather</code></li>
+                <li>发送 <code>/newbot</code> 创建新 bot</li>
+                <li>按提示设置 bot 名称和用户名</li>
+                <li>获取 bot token（格式：<code>123456789:ABCdefGHIjklMNOpqrsTUVwxyz</code>）</li>
+            </ol>
+
+            <h4>2. 配置 Telegram 通道</h4>
+            <p>编辑 <code>~/.openclaw/openclaw.json</code>：</p>
+            <pre><code class="language-json">{
+  "channels": {
+    "telegram": {
+      "enabled": true,
+      "botToken": "你的_BOT_TOKEN",
+      "dmPolicy": "open",
+      "allowFrom": ["*"],
+      "groupPolicy": "allowlist",
+      "streamMode": "partial",
+      "proxy": "http://127.0.0.1:7890"
+    }
+  }
+}</code></pre>
+
+            <h4>3. DM 策略说明</h4>
+            <ul>
+                <li><strong><code>"open"</code></strong>：允许所有用户发送消息（需要 <code>allowFrom: ["*"]</code>）</li>
+                <li><strong><code>"pairing"</code></strong>：需要配对码，用户必须先配对才能使用</li>
+                <li><strong><code>"allowlist"</code></strong>：只允许列表中的用户（需要 <code>allowFrom: ["用户ID1", "用户ID2"]</code>）</li>
+            </ul>
+
+            <h4>4. 配对管理（如果使用 pairing 策略）</h4>
+            <pre><code class="language-bash"># 查看待处理的配对请求
+openclaw pairing list telegram
+
+# 批准配对请求
+openclaw pairing approve telegram &lt;配对码&gt;
+
+# 拒绝配对请求
+openclaw pairing reject telegram &lt;配对码&gt;</code></pre>
+
+            <h4>5. 代理配置（中国大陆用户）</h4>
+            <p>如果无法直接访问 Telegram API，需要配置代理：</p>
+            <pre><code class="language-json">{
+  "channels": {
+    "telegram": {
+      "proxy": "http://127.0.0.1:7890"
+    }
+  }
+}</code></pre>
+
+            <p><strong>常见代理端口：</strong></p>
+            <ul>
+                <li>ClashX：<code>http://127.0.0.1:7890</code></li>
+                <li>V2Ray：<code>http://127.0.0.1:10809</code></li>
+                <li>其他：根据你的代理软件设置</li>
+            </ul>
+
+            <div class="alert alert-warning">
+                <strong>⚠️ 重要提示：</strong>
+                <ul>
+                    <li>OpenClaw 只支持 HTTP/HTTPS 代理，不支持 SOCKS5</li>
+                    <li>如果使用 SOCKS5，需要转换为 HTTP 代理（如使用 Privoxy）</li>
+                </ul>
+            </div>
+
+            <h3>WhatsApp 配置</h3>
+            <pre><code class="language-json">{
+  "channels": {
+    "whatsapp": {
+      "enabled": true,
+      "dmPolicy": "allowlist",
+      "allowFrom": ["+8612345678900"],
+      "groupPolicy": "allowlist",
+      "mediaMaxMb": 50,
+      "debounceMs": 0
+    }
+  }
+}</code></pre>
+
+            <p><strong>链接 WhatsApp：</strong></p>
+            <pre><code class="language-bash">openclaw channels login
+# 然后扫描二维码完成链接</code></pre>
+
+            <h3>Discord 配置</h3>
+            <pre><code class="language-json">{
+  "channels": {
+    "discord": {
+      "enabled": true,
+      "botToken": "你的_DISCORD_BOT_TOKEN",
+      "guildId": "你的服务器ID"
+    }
+  }
+}</code></pre>
+        </section>
+
+        <!-- 模型配置 -->
+        <section id="models">
+            <h2>🤖 模型配置</h2>
+
+            <h3>支持的模型提供商</h3>
+            <p>OpenClaw 支持多种 AI 模型提供商：</p>
+            <ul>
+                <li><strong>OpenAI</strong>：GPT-4, GPT-3.5, GPT-4 Turbo 等</li>
+                <li><strong>Anthropic</strong>：Claude 3 Opus, Claude 3 Sonnet, Claude 3 Haiku 等</li>
+                <li><strong>本地模型</strong>：Ollama, LM Studio 等</li>
+                <li><strong>其他</strong>：Qwen Portal, 自定义 API 等</li>
+            </ul>
+
+            <h3>配置模型提供商</h3>
+
+            <h4>1. OpenAI</h4>
+            <pre><code class="language-bash"># 添加 OpenAI API Key
+openclaw auth add openai
+# 输入你的 API Key</code></pre>
+
+            <p>或手动配置：</p>
+            <pre><code class="language-json">{
+  "models": {
+    "providers": {
+      "openai": {
+        "baseUrl": "https://api.openai.com/v1",
+        "apiKey": "sk-你的_API_KEY",
+        "api": "openai-completions",
+        "models": [
+          {
+            "id": "gpt-4",
+            "name": "GPT-4",
+            "contextWindow": 8192,
+            "maxTokens": 4096
+          }
+        ]
+      }
+    }
+  }
+}</code></pre>
+
+            <h4>2. Anthropic (Claude)</h4>
+            <pre><code class="language-bash">openclaw auth add anthropic</code></pre>
+
+            <h4>3. 本地模型 (Ollama)</h4>
+            <pre><code class="language-json">{
+  "models": {
+    "providers": {
+      "ollama": {
+        "baseUrl": "http://127.0.0.1:11434/v1",
+        "apiKey": "ollama-local",
+        "api": "openai-completions",
+        "models": [
+          {
+            "id": "qwen2.5:14b",
+            "name": "Qwen 2.5 14B",
+            "contextWindow": 131072,
+            "maxTokens": 16384
+          }
+        ]
+      }
+    }
+  }
+}</code></pre>
+
+            <h3>配置 Agent 使用的模型</h3>
+            <pre><code class="language-json">{
+  "agents": {
+    "defaults": {
+      "model": {
+        "primary": "openai/gpt-4",
+        "fallbacks": ["openai/gpt-3.5-turbo"]
+      },
+      "models": {
+        "openai/gpt-4": {
+          "alias": "gpt4"
+        }
+      }
+    }
+  }
+}</code></pre>
+
+            <h3>查看模型状态</h3>
+            <pre><code class="language-bash"># 查看所有配置的模型
+openclaw models status
+
+# 查看可用的模型提供商
+openclaw models list</code></pre>
+        </section>
+
+        <!-- 技能系统 -->
+        <section id="skills">
+            <h2>🛠️ 技能系统</h2>
+
+            <h3>什么是技能（Skills）？</h3>
+            <p>技能是 OpenClaw 的可扩展能力系统，允许 bot 执行各种任务，如：</p>
+            <ul>
+                <li>文件操作</li>
+                <li>代码执行</li>
+                <li>网络请求</li>
+                <li>数据库操作</li>
+                <li>等等</li>
+            </ul>
+
+            <h3>查看技能</h3>
+            <pre><code class="language-bash"># 列出所有已安装的技能
+openclaw skills list
+
+# 列出符合条件的技能
+openclaw skills list --eligible
+
+# 查看技能详情
+openclaw skills info &lt;技能名&gt;
+
+# 检查技能状态
+openclaw skills check</code></pre>
+
+            <h3>技能位置（优先级从高到低）</h3>
+            <ol>
+                <li><strong>工作区技能</strong>：<code>&lt;workspace&gt;/skills/</code>（最高优先级）</li>
+                <li><strong>本地技能</strong>：<code>~/.openclaw/skills/</code></li>
+                <li><strong>内置技能</strong>：OpenClaw 自带的技能（最低优先级）</li>
+            </ol>
+
+            <h3>安装技能</h3>
+            <pre><code class="language-bash"># 从 ClawHub 安装技能
+openclaw skills install &lt;技能名&gt;
+
+# 安装本地技能
+openclaw skills install ./path/to/skill
+
+# 从 Git 仓库安装
+openclaw skills install https://github.com/user/repo</code></pre>
+
+            <h3>创建自定义技能</h3>
+            <ol>
+                <li>在工作区创建技能目录：
+                    <pre><code class="language-bash">mkdir -p ~/.openclaw/workspace/skills/my-skill</code></pre>
+                </li>
+                <li>创建 <code>SKILL.md</code> 文件（参考文档）</li>
+                <li>实现技能逻辑（根据技能类型）</li>
+            </ol>
+
+            <h3>常用内置技能</h3>
+            <ul>
+                <li><strong>文件操作</strong>：读取、写入、搜索文件</li>
+                <li><strong>代码执行</strong>：运行代码片段</li>
+                <li><strong>网络请求</strong>：HTTP 请求、API 调用</li>
+                <li><strong>数据库</strong>：查询、更新数据库</li>
+                <li><strong>系统命令</strong>：执行系统命令（需谨慎）</li>
+            </ul>
+        </section>
+
+        <!-- 技能详解 -->
+        <section id="skills-detailed">
+            <h2>📚 技能详解与分类</h2>
+
+            <p>OpenClaw 拥有超过 <strong>3000+</strong> 社区技能，通过 <a href="https://clawhub.biz/" target="_blank">ClawHub</a> 技能库可以轻松发现和安装。以下是主要技能类别和详细介绍：</p>
+
+            <h3 id="skill-dev">1. 开发者工具类</h3>
+            <div class="quick-ref-card">
+                <h4>GitHub 集成</h4>
+                <p><strong>功能：</strong>管理 GitHub 仓库、Issues、Pull Requests，支持 Webhook 触发</p>
+                <p><strong>使用场景：</strong></p>
+                <ul>
+                    <li>自动审查代码提交</li>
+                    <li>管理 Issue 和 PR</li>
+                    <li>自动化 CI/CD 流程</li>
+                    <li>代码质量监控</li>
+                </ul>
+                <pre><code class="language-bash"># 安装
+openclaw skills install github-integration
+
+# 使用示例
+openclaw agent "查看 GitHub 仓库 openclaw/openclaw 的最新 PR"</code></pre>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>API 工具</h4>
+                <p><strong>功能：</strong>调用各种 REST API，处理 JSON 数据</p>
+                <p><strong>使用场景：</strong></p>
+                <ul>
+                    <li>集成第三方服务 API</li>
+                    <li>数据获取和处理</li>
+                    <li>自动化 API 测试</li>
+                </ul>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>代码审查</h4>
+                <p><strong>功能：</strong>自动审查代码，提供改进建议</p>
+                <p><strong>使用场景：</strong></p>
+                <ul>
+                    <li>代码质量检查</li>
+                    <li>安全漏洞扫描</li>
+                    <li>代码风格审查</li>
+                </ul>
+            </div>
+
+            <h3 id="skill-productivity">2. 生产力工具类</h3>
+            <div class="quick-ref-card">
+                <h4>Notion 集成</h4>
+                <p><strong>功能：</strong>管理 Notion 数据库、页面和笔记</p>
+                <p><strong>使用场景：</strong></p>
+                <ul>
+                    <li>自动创建和管理笔记</li>
+                    <li>同步数据到 Notion 数据库</li>
+                    <li>生成报告和文档</li>
+                </ul>
+                <pre><code class="language-bash"># 安装
+openclaw skills install notion-integration
+
+# 配置 Notion API Key
+openclaw auth add notion</code></pre>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>任务管理</h4>
+                <p><strong>功能：</strong>创建、更新和管理任务列表</p>
+                <p><strong>使用场景：</strong></p>
+                <ul>
+                    <li>从消息中提取任务</li>
+                    <li>自动分配和跟踪任务</li>
+                    <li>任务提醒和通知</li>
+                </ul>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>日历管理</h4>
+                <p><strong>功能：</strong>管理日历事件，处理冲突，发送提醒</p>
+                <p><strong>使用场景：</strong></p>
+                <ul>
+                    <li>自动安排会议</li>
+                    <li>冲突检测和解决</li>
+                    <li>日程提醒</li>
+                </ul>
+            </div>
+
+            <h3 id="skill-comm">3. 通信工具类</h3>
+            <div class="quick-ref-card">
+                <h4>Slack 集成</h4>
+                <p><strong>功能：</strong>发送消息到 Slack 频道，管理团队沟通</p>
+                <p><strong>使用场景：</strong></p>
+                <ul>
+                    <li>团队通知和提醒</li>
+                    <li>自动化工作流</li>
+                    <li>数据报告推送</li>
+                </ul>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>Discord Bot</h4>
+                <p><strong>功能：</strong>构建 Discord 服务器自动化机器人</p>
+                <p><strong>使用场景：</strong></p>
+                <ul>
+                    <li>服务器管理</li>
+                    <li>用户互动</li>
+                    <li>内容审核</li>
+                </ul>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>邮件管理</h4>
+                <p><strong>功能：</strong>发送、接收和管理电子邮件</p>
+                <p><strong>使用场景：</strong></p>
+                <ul>
+                    <li>自动回复邮件</li>
+                    <li>邮件分类和过滤</li>
+                    <li>邮件摘要生成</li>
+                </ul>
+            </div>
+
+            <h3 id="skill-home">4. 智能家居类</h3>
+            <div class="quick-ref-card">
+                <h4>Home Assistant</h4>
+                <p><strong>功能：</strong>控制智能家居设备，自动化场景</p>
+                <p><strong>使用场景：</strong></p>
+                <ul>
+                    <li>语音控制智能设备</li>
+                    <li>自动化场景触发</li>
+                    <li>设备状态监控</li>
+                </ul>
+                <pre><code class="language-bash"># 安装
+openclaw skills install home-assistant
+
+# 配置 Home Assistant URL 和 Token
+# 在配置文件中添加：
+{
+  "skills": {
+    "homeAssistant": {
+      "baseUrl": "http://homeassistant.local:8123",
+      "token": "YOUR_TOKEN"
+    }
+  }
+}</code></pre>
+            </div>
+
+            <h3 id="skill-data">5. 数据分析类</h3>
+            <div class="quick-ref-card">
+                <h4>Web 爬虫</h4>
+                <p><strong>功能：</strong>抓取网页内容，提取数据</p>
+                <p><strong>使用场景：</strong></p>
+                <ul>
+                    <li>价格监控</li>
+                    <li>新闻聚合</li>
+                    <li>数据收集</li>
+                </ul>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>CSV 处理</h4>
+                <p><strong>功能：</strong>读取、处理和转换 CSV 文件</p>
+                <p><strong>使用场景：</strong></p>
+                <ul>
+                    <li>数据分析</li>
+                    <li>数据转换</li>
+                    <li>报表生成</li>
+                </ul>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>数据可视化</h4>
+                <p><strong>功能：</strong>生成图表和可视化报告</p>
+                <p><strong>使用场景：</strong></p>
+                <ul>
+                    <li>业务报表</li>
+                    <li>数据分析可视化</li>
+                    <li>趋势图表</li>
+                </ul>
+            </div>
+
+            <h3 id="skill-content">6. 内容创作类</h3>
+            <div class="quick-ref-card">
+                <h4>SEO 内容工具</h4>
+                <p><strong>功能：</strong>AI 驱动的 SEO 内容生成和优化</p>
+                <p><strong>使用场景：</strong></p>
+                <ul>
+                    <li>SEO 优化内容生成</li>
+                    <li>关键词研究</li>
+                    <li>内容质量分析</li>
+                </ul>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>视频制作</h4>
+                <p><strong>功能：</strong>从创意到故事板的视频制作自动化</p>
+                <p><strong>使用场景：</strong></p>
+                <ul>
+                    <li>视频脚本生成</li>
+                    <li>故事板创建</li>
+                    <li>视频元数据管理</li>
+                </ul>
+            </div>
+
+            <h3 id="skill-research">7. 研究工具类</h3>
+            <div class="quick-ref-card">
+                <h4>市场研究</h4>
+                <p><strong>功能：</strong>收集和分析市场数据</p>
+                <p><strong>使用场景：</strong></p>
+                <ul>
+                    <li>竞品分析</li>
+                    <li>市场趋势研究</li>
+                    <li>行业报告生成</li>
+                </ul>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>知识库</h4>
+                <p><strong>功能：</strong>管理和查询知识库</p>
+                <p><strong>使用场景：</strong></p>
+                <ul>
+                    <li>企业内部知识管理</li>
+                    <li>FAQ 自动回答</li>
+                    <li>文档检索</li>
+                </ul>
+            </div>
+
+            <h3 id="skill-monitor">8. 监控工具类</h3>
+            <div class="quick-ref-card">
+                <h4>Claude Code Usage</h4>
+                <p><strong>功能：</strong>监控 Claude API 使用量和限制</p>
+                <p><strong>使用场景：</strong></p>
+                <ul>
+                    <li>API 使用量跟踪</li>
+                    <li>成本监控</li>
+                    <li>使用限制预警</li>
+                </ul>
+            </div>
+
+            <h3 id="skill-install">如何发现和安装技能</h3>
+            <ol>
+                <li><strong>浏览 ClawHub</strong>：访问 <a href="https://clawhub.biz/" target="_blank">https://clawhub.biz/</a> 浏览技能库</li>
+                <li><strong>搜索技能</strong>：使用关键词搜索相关技能</li>
+                <li><strong>查看详情</strong>：点击技能查看详细说明和使用方法</li>
+                <li><strong>安装技能</strong>：
+                    <pre><code class="language-bash"># 使用 ClawHub CLI
+clawhub install &lt;skill-name&gt;
+
+# 或使用 OpenClaw CLI
+openclaw skills install &lt;skill-name&gt;</code></pre>
+                </li>
+                <li><strong>配置技能</strong>：根据技能要求配置必要的 API Keys 或参数</li>
+                <li><strong>测试技能</strong>：
+                    <pre><code class="language-bash"># 查看已安装的技能
+openclaw skills list
+
+# 查看技能详情
+openclaw skills info &lt;skill-name&gt;
+
+# 测试技能
+openclaw agent "使用 [技能名] 执行 [任务]"</code></pre>
+                </li>
+            </ol>
+
+            <h3>技能安装选项详解</h3>
+            <div class="alert alert-info">
+                <strong>安装命令选项：</strong>
+            </div>
+            <pre><code class="language-bash"># 基本安装
+openclaw skills install &lt;skill-name&gt;
+
+# 从 Git 仓库安装
+openclaw skills install https://github.com/user/repo
+
+# 安装本地技能
+openclaw skills install ./path/to/skill
+
+# 安装特定版本
+openclaw skills install &lt;skill-name&gt;@version
+
+# 更新所有技能
+clawhub update --all</code></pre>
+
+            <h3>技能配置选项</h3>
+            <p>大多数技能需要在配置文件中设置相关参数：</p>
+            <pre><code class="language-json">{
+  "skills": {
+    "&lt;skill-name&gt;": {
+      "enabled": true,
+      "apiKey": "YOUR_API_KEY",
+      "baseUrl": "https://api.example.com",
+      "options": {
+        "timeout": 30000,
+        "retries": 3
+      }
+    }
+  }
+}</code></pre>
+
+            <h3>技能优先级和冲突解决</h3>
+            <p>当多个位置存在同名技能时，优先级顺序为：</p>
+            <ol>
+                <li><strong>工作区技能</strong>（最高优先级）</li>
+                <li><strong>本地技能</strong></li>
+                <li><strong>内置技能</strong>（最低优先级）</li>
+            </ol>
+            <p>可以通过以下命令查看技能来源：</p>
+            <pre><code class="language-bash">openclaw skills list --verbose</code></pre>
+
+            <h3 id="bundled-skills-49">内置技能一览 (49 项)</h3>
+            <p>以下为 OpenClaw 捆绑的 49 个内置技能，来源均为 <code>openclaw-bundled</code>。使用前请按各技能说明安装对应 CLI 或完成配置。</p>
+
+            <div class="quick-ref-card">
+                <h4>🔐 1password</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>设置和使用 1Password CLI (op)。适用于安装 CLI、启用桌面应用集成、登录（单账户或多账户）、或通过 op 读取/注入/运行密钥。</p>
+                <p><strong>前置条件：</strong>安装 <a href="https://developer.1password.com/docs/cli/" target="_blank">1Password CLI (op)</a> 并完成 <code>op signin</code>。</p>
+                <pre><code class="language-bash"># 安装 op（macOS）
+brew install 1password-cli
+op signin
+openclaw agent "用 1Password 读取某条 vault 中的 API 密钥"</code></pre>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>📝 apple-notes</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>通过 macOS 上的 <code>memo</code> CLI 管理 Apple 备忘录（创建、查看、编辑、删除、搜索、移动、导出）。当用户要求 OpenClaw 添加备忘录、列出/搜索备忘录或管理备忘录文件夹时使用。</p>
+                <p><strong>前置条件：</strong>安装 <code>memo</code> CLI（如 <code>brew install memo</code>），仅 macOS。</p>
+                <pre><code class="language-bash">openclaw agent "在 Apple 备忘录里新建一条「会议要点」并写入今天讨论的三件事"</code></pre>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>⏰ apple-reminders</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>通过 macOS 上的 <code>remindctl</code> CLI 管理 Apple 提醒事项（列出、添加、编辑、完成、删除）。支持列表、日期筛选和 JSON/纯文本输出。</p>
+                <p><strong>前置条件：</strong>安装 <code>remindctl</code> CLI，仅 macOS。</p>
+                <pre><code class="language-bash">openclaw agent "在 Apple 提醒里添加「明天 9 点买咖啡」，并列出今天所有提醒"</code></pre>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>🐻 bear-notes</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>通过 grizzly CLI 创建、搜索和管理 Bear 笔记。</p>
+                <p><strong>前置条件：</strong>安装 <a href="https://github.com/robinmoisson/grizzly" target="_blank">grizzly</a> CLI，并已安装 Bear 应用。</p>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>📰 blogwatcher</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>使用 blogwatcher CLI 监控博客和 RSS/Atom 源更新。</p>
+                <p><strong>前置条件：</strong>安装 blogwatcher CLI。</p>
+                <pre><code class="language-bash">openclaw agent "检查我关注的几个技术博客是否有新文章"</code></pre>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>🫐 blucli</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>BluOS CLI (blu)，用于发现设备、播放控制、分组和音量。</p>
+                <p><strong>前置条件：</strong>安装 BluOS CLI，需有 BluOS 兼容设备（如部分丹拿、Bluesound 音箱）。</p>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>🫧 bluebubbles</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>通过 BlueBubbles 发送或管理 iMessage（推荐的 iMessage 集成）。通过通用消息工具调用，channel="bluebubbles"。</p>
+                <p><strong>前置条件：</strong>部署 <a href="https://bluebubbles.app/" target="_blank">BlueBubbles</a> 服务并配置 API，用于在非 Mac 上收发 iMessage。</p>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>📸 camsnap</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>从 RTSP/ONVIF 摄像头捕获单帧或短片。</p>
+                <p><strong>前置条件：</strong>摄像头支持 RTSP/ONVIF，网络可达；通常需安装 ffmpeg。</p>
+                <pre><code class="language-bash">openclaw agent "从客厅摄像头截一张图并保存到 workspace"</code></pre>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>📦 clawhub</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>使用 ClawHub CLI 在 clawhub.com 上搜索、安装、更新和发布 agent 技能。适用于按需拉取新技能、将已安装技能同步到最新或指定版本、或用 npm 安装的 clawhub CLI 发布新/更新后的技能目录。</p>
+                <p><strong>前置条件：</strong>安装 <code>clawhub</code> CLI（<code>npm i -g clawhub</code> 或按官方文档）。</p>
+                <pre><code class="language-bash">clawhub search weather
+clawhub install &lt;skill-name&gt;
+clawhub update --all</code></pre>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>🧩 coding-agent</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>通过后台进程以编程方式运行 Codex CLI、Claude Code、OpenCode 或 Pi Coding Agent。</p>
+                <p><strong>前置条件：</strong>安装对应编码 Agent 的 CLI（如 Codex、Claude Code 等）。</p>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>🎛️ eightctl</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>控制 Eight Sleep 智能床垫（状态、温度、闹钟、日程）。</p>
+                <p><strong>前置条件：</strong>安装 eightctl CLI，并配置 Eight Sleep 账号/API。</p>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>♊️ gemini</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>Gemini CLI，用于一次性问答、摘要和生成。</p>
+                <p><strong>前置条件：</strong>安装 Gemini CLI 并配置 API Key。</p>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>🧲 gifgrep</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>通过 CLI/TUI 搜索 GIF 提供商、下载结果并提取静帧/表。</p>
+                <p><strong>前置条件：</strong>安装 gifgrep CLI。</p>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>🐙 github</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>使用 <code>gh</code> CLI 与 GitHub 交互。使用 <code>gh issue</code>、<code>gh pr</code>、<code>gh run</code>、<code>gh api</code> 处理 issues、PR、CI 运行和高级查询。</p>
+                <p><strong>前置条件：</strong>安装 GitHub CLI：<code>brew install gh</code>，并执行 <code>gh auth login</code>。</p>
+                <pre><code class="language-bash">openclaw agent "列出 repo openclaw/openclaw 最近 5 个 open 的 issue"</code></pre>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>🎮 gog</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>Google Workspace CLI，用于 Gmail、Calendar、Drive、Contacts、Sheets、Docs。</p>
+                <p><strong>前置条件：</strong>安装 gog CLI 并完成 Google OAuth 授权。</p>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>📍 goplaces</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>通过 goplaces CLI 调用 Google Places API (New)，支持文本搜索、地点详情、解析和评论。适用于人类可读的地点查询或为脚本输出 JSON。</p>
+                <p><strong>前置条件：</strong>安装 goplaces CLI 并配置 Google Places API Key。</p>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>📦 healthcheck</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>主机安全加固与风险偏好配置，用于 OpenClaw 部署。当用户要求进行安全审计、防火墙/SSH/更新加固、风险态势与暴露面审查、OpenClaw 定时任务调度以进行定期检查、或检查运行 OpenClaw 的机器（笔记本、工作站、树莓派、VPS）上的版本状态时使用。</p>
+                <pre><code class="language-bash">openclaw agent "对当前主机做一次安全加固检查并给出建议"</code></pre>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>📧 himalaya</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>通过 IMAP/SMTP 管理邮件的 CLI。使用 <code>himalaya</code> 在终端中列出、读、写、回复、转发、搜索和组织邮件。支持多账户和 MML (MIME Meta Language) 撰写。</p>
+                <p><strong>前置条件：</strong>安装 <a href="https://github.com/soywod/himalaya" target="_blank">himalaya</a> 并配置账户（<code>~/.config/himalaya/config.toml</code>）。</p>
+                <pre><code class="language-bash">brew install himalaya
+openclaw agent "用 himalaya 查收最近 5 封未读邮件并摘要主题"</code></pre>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>📨 imsg</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>iMessage/SMS CLI，用于列出会话、历史、监控和发送消息。</p>
+                <p><strong>前置条件：</strong>安装 imsg CLI，仅 macOS（依赖系统 iMessage）。</p>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>📍 local-places</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>通过本地代理的 Google Places API 搜索地点（餐厅、咖啡馆等）。</p>
+                <p><strong>前置条件：</strong>在本地运行 Places API 代理服务并配置 API Key。</p>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>📦 mcporter</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>使用 mcporter CLI 列出、配置、认证并直接调用 MCP 服务器/工具（HTTP 或 stdio），包括临时服务器、配置编辑和 CLI/类型生成。</p>
+                <p><strong>前置条件：</strong>安装 mcporter CLI。</p>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>📊 model-usage</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>使用 CodexBar CLI 本地成本数据汇总 Codex 或 Claude 的按模型使用量，包括当前（最近）模型或完整模型细分。在用户询问 codexbar 的模型级使用/成本数据或需要 codexbar 成本 JSON 的可脚本化按模型摘要时触发。</p>
+                <p><strong>前置条件：</strong>安装 CodexBar 并产生成本数据。</p>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>🍌 nano-banana-pro</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>通过 Gemini 3 Pro Image (Nano Banana Pro) 生成或编辑图片。</p>
+                <p><strong>前置条件：</strong>配置 Gemini API 或对应 Nano Banana Pro 服务。</p>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>📄 nano-pdf</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>使用 nano-pdf CLI 通过自然语言指令编辑 PDF。</p>
+                <p><strong>前置条件：</strong>安装 nano-pdf CLI。</p>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>📝 notion</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>Notion API，用于创建和管理页面、数据库和块。</p>
+                <p><strong>前置条件：</strong>在 Notion 创建集成并获取 API Key，在配置或技能中填写。</p>
+                <pre><code class="language-bash">openclaw agent "在 Notion 的「项目」数据库里新建一页，标题为「Q1 复盘」"</code></pre>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>💎 obsidian</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>通过 obsidian-cli 操作 Obsidian 仓库（纯 Markdown 笔记）并自动化。</p>
+                <p><strong>前置条件：</strong>安装 obsidian-cli，本地有 Obsidian vault 路径。</p>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>🖼️ openai-image-gen</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>通过 OpenAI Images API 批量生成图片。随机 prompt 采样器 + <code>index.html</code> 图库。</p>
+                <p><strong>前置条件：</strong>配置 OpenAI API Key。</p>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>🎙️ openai-whisper</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>使用 Whisper CLI 进行本地语音转文字（无需 API Key）。</p>
+                <p><strong>前置条件：</strong>安装 OpenAI Whisper 或兼容的 whisper CLI。</p>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>☁️ openai-whisper-api</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>通过 OpenAI Audio Transcriptions API (Whisper) 转写音频。</p>
+                <p><strong>前置条件：</strong>配置 OpenAI API Key。</p>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>💡 openhue</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>通过 OpenHue CLI 控制飞利浦 Hue 灯光/场景。</p>
+                <p><strong>前置条件：</strong>安装 OpenHue CLI，并完成 Hue Bridge 配对。</p>
+                <pre><code class="language-bash">openclaw agent "把客厅 Hue 灯调成暖光并亮度 80%"</code></pre>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>🧿 oracle</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>使用 oracle CLI 的最佳实践（prompt 与文件打包、引擎、会话和文件附件模式）。</p>
+                <p><strong>前置条件：</strong>安装 oracle CLI。</p>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>🛵 ordercli</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>仅 Foodora 的 CLI，用于查看历史订单和当前订单状态（Deliveroo 开发中）。</p>
+                <p><strong>前置条件：</strong>安装 ordercli 并登录 Foodora 账号。</p>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>👀 peekaboo</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>使用 Peekaboo CLI 捕获和自动化 macOS UI。</p>
+                <p><strong>前置条件：</strong>安装 Peekaboo CLI，仅 macOS，需辅助功能权限。</p>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>🗣️ sag</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>ElevenLabs 文本转语音，带 Mac 风格 say 体验。</p>
+                <p><strong>前置条件：</strong>安装 sag CLI 并配置 ElevenLabs API Key。</p>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>📜 session-logs</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>使用 jq 搜索和分析你自己的会话日志（较早/父会话）。</p>
+                <p><strong>前置条件：</strong>会话日志可访问，安装 jq。</p>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>🗣️ sherpa-onnx-tts</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>通过 sherpa-onnx 进行本地文本转语音（离线、无云）。</p>
+                <p><strong>前置条件：</strong>安装 sherpa-onnx 及相关 TTS 模型。</p>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>📦 skill-creator</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>创建或更新 AgentSkills。在设计、组织或打包带脚本、引用和资源的技能时使用。</p>
+                <pre><code class="language-bash">openclaw agent "在工作区里创建一个新技能「周报助手」，能根据 git log 和日历生成周报"</code></pre>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>💬 slack</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>在 OpenClaw 中通过 slack 工具控制 Slack，包括对消息做出反应或在频道/DM 中固定/取消固定条目。</p>
+                <p><strong>前置条件：</strong>配置 Slack App 与 Bot Token，在 OpenClaw 中填写相应凭据。</p>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>🌊 songsee</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>使用 songsee CLI 从音频生成频谱图和特征面板可视化。</p>
+                <p><strong>前置条件：</strong>安装 songsee CLI。</p>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>🔊 sonoscli</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>控制 Sonos 音箱（发现/状态/播放/音量/分组）。</p>
+                <p><strong>前置条件：</strong>安装 sonoscli，局域网内有 Sonos 设备。</p>
+                <pre><code class="language-bash">openclaw agent "把客厅 Sonos 音量调到 30%，并播放爵士电台"</code></pre>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>🎵 spotify-player</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>通过 spogo（首选）或 spotify_player 在终端中播放/搜索 Spotify。</p>
+                <p><strong>前置条件：</strong>安装 spogo 或 spotify_player CLI 并完成 Spotify 登录。</p>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>🧾 summarize</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>对 URL、播客和本地文件进行摘要或提取文本/字幕（适合「转写这个 YouTube/视频」的兜底方案）。</p>
+                <p><strong>前置条件：</strong>安装 summarize 相关依赖（如 yt-dlp、whisper 等）。</p>
+                <pre><code class="language-bash">openclaw agent "把这个 YouTube 链接的字幕摘出来并总结要点：https://..."</code></pre>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>✅ things-mac</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>通过 macOS 上的 <code>things</code> CLI 管理 Things 3（通过 URL 方案添加/更新项目和待办；从本地 Things 数据库读取/搜索/列表）。当用户要求 OpenClaw 在 Things 中添加任务、列出收件箱/今天/即将到期、搜索任务或查看项目/区域/标签时使用。</p>
+                <p><strong>前置条件：</strong>安装 <code>things</code> CLI，仅 macOS，需已安装 Things 3。</p>
+                <pre><code class="language-bash">openclaw agent "在 Things 里添加一个待办「周五前交报告」，并列出今天的所有任务"</code></pre>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>🧵 tmux</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>通过发送按键并抓取 pane 输出来远程控制 tmux 会话，用于交互式 CLI。</p>
+                <p><strong>前置条件：</strong>在目标机器上使用 tmux，OpenClaw 能访问该会话。</p>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>📋 trello</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>通过 Trello REST API 管理看板、列表和卡片。</p>
+                <p><strong>前置条件：</strong>在 Trello 获取 API Key 和 Token，在技能配置中填写。</p>
+                <pre><code class="language-bash">openclaw agent "在 Trello「开发」看板的「进行中」列表里新建一张卡片「修复登录 bug」"</code></pre>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>🎞️ video-frames</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>使用 ffmpeg 从视频中提取帧或短视频片段。</p>
+                <p><strong>前置条件：</strong>安装 ffmpeg。</p>
+                <pre><code class="language-bash">openclaw agent "从 video.mp4 第 10 秒处截一帧保存为 frame.png"</code></pre>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>📞 voice-call</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>通过 OpenClaw voice-call 插件发起语音通话。</p>
+                <p><strong>前置条件：</strong>安装并配置 voice-call 插件及依赖。</p>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>📱 wacli</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>通过 wacli CLI 向他人发送 WhatsApp 消息或搜索/同步 WhatsApp 历史（不用于普通用户聊天）。</p>
+                <p><strong>前置条件：</strong>安装 wacli 并完成 WhatsApp 会话链接（如扫码）。</p>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>🌤️ weather</h4>
+                <p><strong>来源：</strong>openclaw-bundled</p>
+                <p><strong>描述：</strong>获取当前天气和预报（无需 API Key）。</p>
+                <pre><code class="language-bash">openclaw agent "北京今天和明天天气怎么样？"</code></pre>
+            </div>
+
+            <p style="margin-top: 2rem;"><strong>说明：</strong>使用各技能前，请按上表「前置条件」安装对应 CLI 或配置 API/账号。运行 <code>openclaw skills list</code> 可查看已安装的技能列表。</p>
+        </section>
+
+        <!-- 高级功能 -->
+        <section id="advanced">
+            <h2>⚡ 高级功能</h2>
+
+            <h3>1. 工作区管理</h3>
+            <pre><code class="language-bash"># 查看工作区路径
+openclaw workspace path
+
+# 切换工作区
+openclaw workspace set /path/to/workspace</code></pre>
+
+            <h3>2. 会话管理</h3>
+            <pre><code class="language-bash"># 查看所有会话
+openclaw sessions list
+
+# 查看特定会话
+openclaw sessions show &lt;session-id&gt;
+
+# 删除会话
+openclaw sessions delete &lt;session-id&gt;</code></pre>
+
+            <h3>3. 消息管理</h3>
+            <pre><code class="language-bash"># 查看消息历史
+openclaw messages list
+
+# 查看特定消息
+openclaw messages show &lt;message-id&gt;</code></pre>
+
+            <h3>4. 记忆系统配置</h3>
+            <pre><code class="language-json">{
+  "agents": {
+    "defaults": {
+      "compaction": {
+        "mode": "safeguard"
+      }
+    }
+  }
+}</code></pre>
+
+            <h3>5. 并发控制</h3>
+            <pre><code class="language-json">{
+  "agents": {
+    "defaults": {
+      "maxConcurrent": 4,
+      "subagents": {
+        "maxConcurrent": 8
+      }
+    }
+  }
+}</code></pre>
+
+            <h3>6. Gateway 认证</h3>
+            <pre><code class="language-json">{
+  "gateway": {
+    "auth": {
+      "mode": "token",
+      "token": "你的认证令牌"
+    }
+  }
+}</code></pre>
+
+            <h3>7. 命令配置</h3>
+            <pre><code class="language-json">{
+  "commands": {
+    "native": "auto",
+    "nativeSkills": "auto",
+    "restart": true
+  }
+}</code></pre>
+        </section>
+
+        <!-- 故障排除 -->
+        <section id="troubleshooting">
+            <h2>🐛 故障排除</h2>
+
+            <h3>常见问题</h3>
+
+            <h4>1. Telegram 连接失败 - "fetch failed"</h4>
+            <div class="alert alert-error">
+                <strong>原因</strong>：Node.js 版本过低（v22 及以下）
+            </div>
+            <p><strong>解决方案：</strong></p>
+            <pre><code class="language-bash"># 升级到 Node.js 25.x
+fnm install 25
+fnm use 25
+
+# 重启 gateway
+openclaw gateway restart</code></pre>
+
+            <h4>2. 代理配置错误</h4>
+            <div class="alert alert-error">
+                <strong>错误信息</strong>：<code>Invalid input: expected string, received object</code>
+            </div>
+            <p><strong>解决方案：</strong></p>
+            <pre><code class="language-json">// ❌ 错误配置
+"proxy": {
+  "protocol": "http",
+  "host": "127.0.0.1",
+  "port": 7890
+}
+
+// ✅ 正确配置
+"proxy": "http://127.0.0.1:7890"</code></pre>
+
+            <h4>3. Bot 不响应消息</h4>
+            <p><strong>可能原因：</strong></p>
+            <ul>
+                <li><code>dmPolicy</code> 设置为 <code>"pairing"</code> 但未配对</li>
+                <li><code>dmPolicy</code> 设置为 <code>"allowlist"</code> 但用户不在列表中</li>
+            </ul>
+            <p><strong>解决方案：</strong></p>
+            <pre><code class="language-json">{
+  "dmPolicy": "open",
+  "allowFrom": ["*"]
+}</code></pre>
+
+            <h4>4. Gateway 无法启动</h4>
+            <p><strong>检查步骤：</strong></p>
+            <pre><code class="language-bash"># 1. 检查端口是否被占用
+lsof -i :18789
+
+# 2. 检查配置是否正确
+openclaw doctor
+
+# 3. 查看详细错误
+openclaw gateway start --foreground</code></pre>
+
+            <h4>5. 模型 API 调用失败</h4>
+            <p><strong>检查步骤：</strong></p>
+            <pre><code class="language-bash"># 1. 验证 API Key
+openclaw auth list
+
+# 2. 检查模型状态
+openclaw models status
+
+# 3. 测试网络连接
+curl https://api.openai.com/v1/models -H "Authorization: Bearer YOUR_KEY"</code></pre>
+
+            <h3>日志查看</h3>
+            <pre><code class="language-bash"># Gateway 日志
+openclaw gateway logs
+
+# 系统日志位置
+~/.openclaw/logs/
+
+# 实时查看日志
+tail -f ~/.openclaw/logs/gateway.log</code></pre>
+        </section>
+
+        <!-- 最佳实践 -->
+        <section id="best-practices">
+            <h2>✨ 最佳实践</h2>
+
+            <h3>1. 配置管理</h3>
+            <ul>
+                <li>✅ 定期备份配置文件：<code>cp ~/.openclaw/openclaw.json ~/.openclaw/openclaw.json.backup</code></li>
+                <li>✅ 使用版本控制管理配置（如果包含敏感信息，使用 git-crypt）</li>
+                <li>✅ 定期运行 <code>openclaw doctor</code> 检查配置</li>
+            </ul>
+
+            <h3>2. 安全建议</h3>
+            <ul>
+                <li>✅ 不要在配置文件中硬编码敏感信息（使用环境变量）</li>
+                <li>✅ 定期轮换 API Keys 和 Bot Tokens</li>
+                <li>✅ 使用 <code>allowlist</code> 策略限制访问</li>
+                <li>✅ 启用 Gateway 认证</li>
+            </ul>
+
+            <h3>3. 性能优化</h3>
+            <ul>
+                <li>✅ 根据需求调整并发数</li>
+                <li>✅ 选择合适的记忆压缩模式</li>
+                <li>✅ 使用本地模型减少延迟（如果可能）</li>
+                <li>✅ 定期清理旧会话</li>
+            </ul>
+
+            <h3>4. 监控和维护</h3>
+            <pre><code class="language-bash"># 定期检查状态
+openclaw doctor
+
+# 查看资源使用
+openclaw gateway status
+
+# 清理旧数据
+openclaw sessions cleanup</code></pre>
+
+            <h3>5. 开发工作流</h3>
+            <ol>
+                <li><strong>开发环境</strong>：使用独立的配置和工作区</li>
+                <li><strong>测试</strong>：在测试 bot 上验证新功能</li>
+                <li><strong>部署</strong>：使用 <code>openclaw doctor --fix</code> 确保配置正确</li>
+                <li><strong>监控</strong>：定期查看日志和状态</li>
+            </ol>
+        </section>
+
+        <!-- 常见问题 -->
+        <section id="faq">
+            <h2>❓ 常见问题</h2>
+
+            <h3>Q1: 如何让 bot 在系统启动时自动运行？</h3>
+            <p><strong>A:</strong> 使用系统服务（macOS 使用 launchd）：</p>
+            <pre><code class="language-bash"># 创建 plist 文件
+cat > ~/Library/LaunchAgents/com.openclaw.gateway.plist << EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.openclaw.gateway</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/local/bin/openclaw</string>
+        <string>gateway</string>
+        <string>start</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+</dict>
+</plist>
+EOF
+
+# 加载服务
+launchctl load ~/Library/LaunchAgents/com.openclaw.gateway.plist
+
+# 启动服务
+launchctl start com.openclaw.gateway</code></pre>
+
+            <h3>Q2: 如何切换不同的模型？</h3>
+            <p><strong>A:</strong> 修改配置中的 <code>primary</code> 模型：</p>
+            <pre><code class="language-json">{
+  "agents": {
+    "defaults": {
+      "model": {
+        "primary": "openai/gpt-4"
+      }
+    }
+  }
+}</code></pre>
+            <p>然后重启 gateway。</p>
+
+            <h3>Q3: 如何备份和恢复配置？</h3>
+            <p><strong>A:</strong></p>
+            <pre><code class="language-bash"># 备份
+cp ~/.openclaw/openclaw.json ~/.openclaw/openclaw.json.backup
+
+# 恢复
+cp ~/.openclaw/openclaw.json.backup ~/.openclaw/openclaw.json
+openclaw gateway restart</code></pre>
+
+            <h3>Q4: 如何查看 bot 的使用统计？</h3>
+            <p><strong>A:</strong> 查看日志和会话文件：</p>
+            <pre><code class="language-bash"># 查看会话统计
+openclaw sessions list
+
+# 查看消息统计
+openclaw messages list --stats</code></pre>
+
+            <h3>Q5: 如何调试技能问题？</h3>
+            <p><strong>A:</strong></p>
+            <pre><code class="language-bash"># 检查技能状态
+openclaw skills check
+
+# 查看技能日志
+openclaw gateway logs | grep skill
+
+# 测试技能
+openclaw agent "使用技能名称执行任务" --verbose</code></pre>
+        </section>
+
+        <!-- 实践案例 -->
+        <section id="use-cases">
+            <h2>💡 实践案例与使用场景</h2>
+
+            <p>以下是 OpenClaw 在实际应用中的真实案例，按类别整理，方便你学习和借鉴：</p>
+
+            <h3 id="uc-business">📊 一、业务运营自动化</h3>
+
+            <div class="quick-ref-card">
+                <h4>案例 1：完整业务栈自动化</h4>
+                <p><strong>场景描述：</strong>运行完整的业务运营系统，包括邮件、CRM、任务管理和简报</p>
+                <p><strong>实现方案：</strong></p>
+                <ul>
+                    <li>配置邮件技能，自动处理客户邮件</li>
+                    <li>集成 CRM 系统，自动更新客户信息</li>
+                    <li>设置任务管理，跟踪项目进度</li>
+                    <li>创建每日简报，汇总业务数据</li>
+                </ul>
+                <p><strong>配置示例：</strong></p>
+                <pre><code class="language-json">{
+  "agents": {
+    "defaults": {
+      "model": {
+        "primary": "openai/gpt-4"
+      }
+    }
+  },
+  "skills": {
+    "email": {
+      "enabled": true,
+      "accounts": ["business@example.com"]
+    },
+    "crm": {
+      "enabled": true,
+      "apiKey": "YOUR_CRM_KEY"
+    }
+  }
+}</code></pre>
+                <p><strong>使用命令：</strong></p>
+                <pre><code class="language-bash"># 在 Telegram 中发送
+"生成今日业务简报"
+
+# Bot 会自动：
+# 1. 检查邮件
+# 2. 查询 CRM 数据
+# 3. 汇总任务状态
+# 4. 生成简报报告</code></pre>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>案例 2：CEO 级仪表板</h4>
+                <p><strong>场景描述：</strong>设置多代理监督的 CEO 级仪表板</p>
+                <p><strong>实现方案：</strong></p>
+                <ul>
+                    <li>创建主代理负责整体协调</li>
+                    <li>配置多个子代理分别监控不同业务指标</li>
+                    <li>设置定时任务自动生成报告</li>
+                    <li>配置告警机制，异常情况及时通知</li>
+                </ul>
+                <p><strong>关键配置：</strong></p>
+                <pre><code class="language-json">{
+  "agents": {
+    "defaults": {
+      "maxConcurrent": 4,
+      "subagents": {
+        "maxConcurrent": 8
+      }
+    }
+  }
+}</code></pre>
+                <p><strong>复刻步骤：</strong></p>
+                <ol>
+                    <li>编辑 <code>~/.openclaw/openclaw.json</code>，在 <code>agents.defaults</code> 中添加上述 <code>maxConcurrent</code> 与 <code>subagents</code>。</li>
+                    <li>安装简报类技能（如邮件、日历、数据）：<code>openclaw skills install &lt;skill-name&gt;</code>。</li>
+                    <li>配置定时触发：使用系统 cron 或 launchd 定期向 bot 发送「生成今日仪表板」等指令。</li>
+                    <li>重启 gateway：<code>openclaw gateway restart</code>。</li>
+                </ol>
+                <pre><code class="language-bash"># 示例：每天 8:00 请求仪表板（crontab -e）
+0 8 * * * curl -X POST "http://127.0.0.1:18789/agent" -H "Authorization: Bearer YOUR_TOKEN" -d '{"message":"生成今日CEO仪表板"}'</code></pre>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>案例 3：自主业务管理器</h4>
+                <p><strong>场景描述：</strong>部署能够生成子代理的自主业务管理器</p>
+                <p><strong>实现方案：</strong></p>
+                <ul>
+                    <li>配置主代理具备创建子代理的能力</li>
+                    <li>设置业务规则和决策逻辑</li>
+                    <li>实现任务自动分配机制</li>
+                </ul>
+                <p><strong>配置示例：</strong></p>
+                <pre><code class="language-json">{
+  "agents": {
+    "defaults": {
+      "model": { "primary": "openai/gpt-4" },
+      "maxConcurrent": 4,
+      "subagents": { "maxConcurrent": 8 }
+    }
+  },
+  "commands": {
+    "native": "enabled",
+    "restart": true
+  }
+}</code></pre>
+                <p><strong>复刻步骤：</strong></p>
+                <ol>
+                    <li>确保 <code>agents.defaults.subagents.maxConcurrent</code> 大于 1，以允许子代理。</li>
+                    <li>在 Telegram 中向 bot 发送任务描述，例如：「将本周销售数据整理成报告，并分配给财务和运营两个子任务」。</li>
+                    <li>主代理会解析任务并调用子代理；可在 <code>openclaw agent "任务描述" --verbose</code> 下观察多代理调度。</li>
+                </ol>
+                <pre><code class="language-bash"># 本地测试多代理
+openclaw agent "拆解并执行：1) 汇总本周邮件 2) 更新 CRM 线索 3) 生成周报" --think 2</code></pre>
+            </div>
+
+            <h3 id="uc-dev">💻 二、开发工作流自动化</h3>
+
+            <div class="quick-ref-card">
+                <h4>案例 4：通过 Telegram 构建应用功能</h4>
+                <p><strong>场景描述：</strong>从手机通过 Telegram 命令构建应用新功能</p>
+                <p><strong>实现方案：</strong></p>
+                <ul>
+                    <li>配置 GitHub 集成技能</li>
+                    <li>设置代码生成和执行能力</li>
+                    <li>实现部署自动化流程</li>
+                </ul>
+                <p><strong>使用示例：</strong></p>
+                <pre><code class="language-bash"># 在 Telegram 中发送
+"为应用添加用户登录功能，包括前端表单和后端 API"
+
+# Bot 会：
+# 1. 生成前端登录表单代码
+# 2. 创建后端 API 端点
+# 3. 提交代码到 GitHub
+# 4. 触发 CI/CD 部署</code></pre>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>案例 5：完整开发管道自动化</h4>
+                <p><strong>场景描述：</strong>从监控到部署的完整开发管道自动化</p>
+                <p><strong>实现方案：</strong></p>
+                <ul>
+                    <li>集成代码仓库监控</li>
+                    <li>自动运行测试</li>
+                    <li>代码质量检查</li>
+                    <li>自动部署到生产环境</li>
+                </ul>
+                <p><strong>技能组合：</strong></p>
+                <ul>
+                    <li>GitHub Integration</li>
+                    <li>CI/CD Tools</li>
+                    <li>Code Review</li>
+                    <li>Deployment Tools</li>
+                </ul>
+                <p><strong>复刻步骤：</strong></p>
+                <ol>
+                    <li>安装技能：<code>openclaw skills install github-integration</code>，并配置 <code>openclaw auth add openai</code>（或所用模型）。</li>
+                    <li>在 GitHub 仓库 Settings → Webhooks 添加 Webhook，URL 为你的 gateway 地址（如 <code>https://your-domain/webhook/github</code>），事件选择 push、pull_request。</li>
+                    <li>在 <code>~/.openclaw/openclaw.json</code> 的 <code>gateway</code> 中确保有 <code>auth.token</code>，以便 Webhook 验证。</li>
+                    <li>编写或选用「运行测试」「部署」类技能，在 SKILL.md 中说明触发条件（如收到 push 后执行 <code>npm test</code>、<code>deploy.sh</code>）。</li>
+                </ol>
+                <pre><code class="language-bash"># 安装并检查
+openclaw skills install github-integration
+openclaw skills list --eligible
+
+# 本地模拟：让 agent 执行测试与部署命令
+openclaw agent "对当前工作区运行 npm test，若通过则执行 ./deploy.sh 预发布"</code></pre>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>案例 6：GitHub PR 审查</h4>
+                <p><strong>场景描述：</strong>通过 Telegram 接收 GitHub PR 通知并自动审查</p>
+                <p><strong>实现方案：</strong></p>
+                <ul>
+                    <li>配置 GitHub Webhook</li>
+                    <li>设置代码审查技能</li>
+                    <li>自动生成审查报告</li>
+                </ul>
+                <pre><code class="language-bash"># 安装相关技能
+openclaw skills install github-integration
+openclaw skills install code-review
+
+# 配置 Webhook
+# GitHub → Settings → Webhooks → Add webhook
+# URL: https://your-gateway-url/webhook/github</code></pre>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>案例 7：iOS 应用部署</h4>
+                <p><strong>场景描述：</strong>通过聊天界面部署 iOS 应用</p>
+                <p><strong>实现方案：</strong></p>
+                <ul>
+                    <li>配置 Xcode 构建技能</li>
+                    <li>集成 App Store Connect API</li>
+                    <li>自动化测试和签名流程</li>
+                </ul>
+                <p><strong>复刻步骤：</strong></p>
+                <ol>
+                    <li>在 ClawHub 或社区中搜索「xcode」「ios」「app-store」相关技能并安装，例如：<code>openclaw skills install &lt;ios-build-skill&gt;</code>。</li>
+                    <li>配置 App Store Connect API Key：在 Apple Developer 创建 Key，在技能配置或 <code>openclaw.json</code> 的 <code>skills</code> 下填写 <code>apiKey</code>、<code>issuerId</code>、<code>keyId</code>。</li>
+                    <li>在技能工作区中指定 Xcode 工程路径（如 <code>workspace</code> 指向项目目录），确保本机已安装 Xcode 命令行工具：<code>xcode-select -p</code>。</li>
+                    <li>在 Telegram 发送：「构建并上传当前 iOS 项目到 TestFlight」；首次需在技能中配置证书与描述文件路径。</li>
+                </ol>
+                <pre><code class="language-json">{
+  "skills": {
+    "ios-deploy": {
+      "enabled": true,
+      "projectPath": "/path/to/YourApp.xcodeproj",
+      "appStoreConnect": {
+        "apiKey": "YOUR_KEY",
+        "issuerId": "xxx",
+        "keyId": "xxx"
+      }
+    }
+  }
+}</code></pre>
+                <pre><code class="language-bash"># 验证 Xcode 环境
+xcode-select -p
+openclaw agent "列出当前 iOS 工程的 scheme 并执行 archive"</code></pre>
+            </div>
+
+            <h3 id="uc-content">📝 三、内容与营销自动化</h3>
+
+            <div class="quick-ref-card">
+                <h4>案例 8：视频制作自动化</h4>
+                <p><strong>场景描述：</strong>从创意到故事板的视频制作自动化</p>
+                <p><strong>实现方案：</strong></p>
+                <ul>
+                    <li>使用 AI 生成视频脚本</li>
+                    <li>自动创建故事板</li>
+                    <li>生成视频元数据和标签</li>
+                </ul>
+                <pre><code class="language-bash"># 在 Telegram 中发送
+"为新产品制作一个 30 秒的宣传视频，主题是创新科技"
+
+# Bot 会生成：
+# 1. 视频脚本
+# 2. 分镜头故事板
+# 3. 拍摄建议
+# 4. 后期制作指南</code></pre>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>案例 9：YouTube 分析跟踪</h4>
+                <p><strong>场景描述：</strong>跟踪数百个 YouTube 视频的分析数据</p>
+                <p><strong>实现方案：</strong></p>
+                <ul>
+                    <li>集成 YouTube Data API</li>
+                    <li>设置定时数据收集</li>
+                    <li>生成分析报告</li>
+                </ul>
+                <p><strong>复刻步骤：</strong></p>
+                <ol>
+                    <li>在 Google Cloud Console 创建项目，启用 YouTube Data API v3，创建 OAuth 或 API Key。</li>
+                    <li>安装社区 YouTube 技能：<code>openclaw skills install youtube-analytics</code>（或 ClawHub 中对应技能名）。</li>
+                    <li>在配置中填写 <code>youtube.apiKey</code> 或 OAuth 凭据；若技能支持，在 <code>skills.youtube</code> 下配置频道 ID 列表。</li>
+                    <li>定时触发：用 cron 每天执行 <code>openclaw agent "拉取昨日 YouTube 频道与视频数据并生成分析简报"</code>，或通过 Telegram 发送相同指令。</li>
+                </ol>
+                <pre><code class="language-json">{
+  "skills": {
+    "youtube": {
+      "enabled": true,
+      "apiKey": "YOUR_YOUTUBE_DATA_API_KEY",
+      "channelIds": ["UCxxxx", "UCyyyy"]
+    }
+  }
+}</code></pre>
+                <pre><code class="language-bash"># 手动拉取一次
+openclaw agent "获取频道 UCxxxx 最近 7 天的播放量、点赞和评论数，并汇总成表格"</code></pre>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>案例 10：品牌声音一致性</h4>
+                <p><strong>场景描述：</strong>跨平台保持品牌声音一致性</p>
+                <p><strong>实现方案：</strong></p>
+                <ul>
+                    <li>配置品牌指南技能</li>
+                    <li>设置内容审核规则</li>
+                    <li>自动检查内容风格</li>
+                </ul>
+                <p><strong>复刻步骤：</strong></p>
+                <ol>
+                    <li>在工作区创建品牌指南文档：<code>~/.openclaw/workspace/TOOLS.md</code> 或 <code>brand-guide.md</code>，写明语气、禁用词、必须出现的表述等。</li>
+                    <li>在 agent 默认上下文中引用该文档：或在自定义技能里读取该文件，在调用模型前注入 system prompt。</li>
+                    <li>发送待审核文案给 bot：「请按品牌指南检查以下内容是否符合品牌声音：……」，由 agent 对照指南给出修改建议。</li>
+                </ol>
+                <pre><code class="language-markdown"># 在 workspace 下创建 brand-guide.md 示例
+## 品牌声音指南
+- 语气：专业、友好、简洁
+- 禁止：绝对化用语、竞品贬损
+- 必须：每段结尾可带 CTA（如「了解更多」）
+- 示例正确句：「我们致力于为您提供简单可靠的服务。」</code></pre>
+                <pre><code class="language-bash"># 在 Telegram 中发送
+"根据品牌指南检查这段文案是否合格：[粘贴你的文案]"</code></pre>
+            </div>
+
+            <h3 id="uc-productivity">⏰ 四、个人生产力提升</h3>
+
+            <div class="quick-ref-card">
+                <h4>案例 11：每日晨间简报</h4>
+                <p><strong>场景描述：</strong>生成每日晨间简报，每天节省 30+ 分钟</p>
+                <p><strong>实现方案：</strong></p>
+                <ul>
+                    <li>配置邮件技能读取重要邮件</li>
+                    <li>集成日历技能查看日程</li>
+                    <li>设置新闻聚合技能</li>
+                    <li>创建定时任务每天早晨生成简报</li>
+                </ul>
+                <p><strong>推荐作为第一个项目：</strong>这是最简单的自动化项目，可以快速看到效果</p>
+                <pre><code class="language-bash"># 配置定时任务（使用 cron 或系统任务调度器）
+# 每天早晨 7:00 自动生成简报
+
+# 在 Telegram 中设置提醒
+"每天早上 7 点给我发送今日简报"</code></pre>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>案例 12：智能日历调度</h4>
+                <p><strong>场景描述：</strong>自动安排日历，处理冲突</p>
+                <p><strong>实现方案：</strong></p>
+                <ul>
+                    <li>集成日历 API</li>
+                    <li>设置冲突检测算法</li>
+                    <li>自动发送会议邀请</li>
+                </ul>
+                <pre><code class="language-bash"># 在 Telegram 中发送
+"帮我安排明天下午 2-4 点的会议，主题是项目评审"
+
+# Bot 会：
+# 1. 检查日历可用时间
+# 2. 检测冲突
+# 3. 自动安排会议
+# 4. 发送邀请给参与者</code></pre>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>案例 13：多邮箱管理</h4>
+                <p><strong>场景描述：</strong>从单一界面管理多个邮箱账户</p>
+                <p><strong>实现方案：</strong></p>
+                <ul>
+                    <li>配置多个邮箱账户</li>
+                    <li>统一邮件分类和过滤</li>
+                    <li>自动回复和转发规则</li>
+                </ul>
+                <p><strong>复刻步骤：</strong></p>
+                <ol>
+                    <li>安装邮件类技能：<code>openclaw skills install email</code>（或 ClawHub 中的 imap/gmail 技能）。</li>
+                    <li>在配置中为每个邮箱添加账号（OAuth 或应用专用密码），例如在 <code>skills.email.accounts</code> 中配置多个条目。</li>
+                    <li>在 TOOLS.md 或技能配置中写明规则：哪些发件人/关键词归类为「待办」「可忽略」；是否自动回复模板回复。</li>
+                    <li>在 Telegram 发送：「汇总我所有邮箱中未读且标记为重要的邮件」或「用统一模板回复 support@ 的来信」。</li>
+                </ol>
+                <pre><code class="language-json">{
+  "skills": {
+    "email": {
+      "enabled": true,
+      "accounts": [
+        { "email": "work@company.com", "type": "imap", "host": "imap.company.com" },
+        { "email": "personal@gmail.com", "type": "oauth2" }
+      ],
+      "rules": [
+        { "from": "*@support.*", "action": "notify", "channel": "telegram" }
+      ]
+    }
+  }
+}</code></pre>
+                <pre><code class="language-bash">openclaw agent "列出所有账户今日未读邮件主题，并按发件人分组"</code></pre>
+            </div>
+
+            <h3 id="uc-smarthome">🏠 五、智能家居与基础设施</h3>
+
+            <div class="quick-ref-card">
+                <h4>案例 14：智能家居控制</h4>
+                <p><strong>场景描述：</strong>通过自然语言控制智能家居设备</p>
+                <p><strong>实现方案：</strong></p>
+                <ul>
+                    <li>集成 Home Assistant</li>
+                    <li>配置语音命令识别</li>
+                    <li>设置自动化场景</li>
+                </ul>
+                <pre><code class="language-bash"># 在 Telegram 中发送
+"打开客厅的灯，调暗到 30%"
+
+# Bot 会通过 Home Assistant API 控制设备</code></pre>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>案例 15：24/7 监控代理</h4>
+                <p><strong>场景描述：</strong>部署全天候监控代理</p>
+                <p><strong>实现方案：</strong></p>
+                <ul>
+                    <li>配置系统监控技能</li>
+                    <li>设置告警规则</li>
+                    <li>实现自动恢复机制</li>
+                </ul>
+                <p><strong>复刻步骤：</strong></p>
+                <ol>
+                    <li>安装监控类技能（如 <code>openclaw skills install system-monitor</code> 或 uptime/health-check 类技能）。</li>
+                    <li>在配置中填写要监控的 URL 或服务端点列表，以及告警阈值（如响应时间 &gt; 5s、状态码非 2xx）。</li>
+                    <li>将 gateway 以系统服务方式常驻：参考常见问题 Q1 的 launchd 配置，确保 <code>KeepAlive</code> 为 true。</li>
+                    <li>在技能或 TOOLS.md 中定义「发现异常时执行的操作」：例如重启某服务、发送 Telegram 告警、触发备用节点。</li>
+                </ol>
+                <pre><code class="language-json">{
+  "skills": {
+    "monitor": {
+      "enabled": true,
+      "targets": [
+        { "url": "https://api.example.com/health", "interval": 60 },
+        { "url": "https://app.example.com", "interval": 300 }
+      ],
+      "alert": {
+        "channel": "telegram",
+        "onFailure": "notify",
+        "retry": 3
+      }
+    }
+  }
+}</code></pre>
+                <pre><code class="language-bash"># 确保 gateway 开机自启（macOS）
+launchctl load ~/Library/LaunchAgents/com.openclaw.gateway.plist
+openclaw agent "当前监控到的所有目标状态如何？有异常请列出"</code></pre>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>案例 16：安全远程访问</h4>
+                <p><strong>场景描述：</strong>无需暴露到互联网的安全远程访问</p>
+                <p><strong>实现方案：</strong></p>
+                <ul>
+                    <li>使用 Tailscale 集成</li>
+                    <li>配置 VPN 连接</li>
+                    <li>设置访问控制</li>
+                </ul>
+                <p><strong>复刻步骤：</strong></p>
+                <ol>
+                    <li>在 OpenClaw 配置中启用 Tailscale：<code>gateway.tailscale.mode</code> 设为 <code>on</code> 或 <code>login</code>，并安装 Tailscale 客户端。</li>
+                    <li>本机执行 <code>tailscale up</code> 并登录账号；在 Tailscale 管理后台为该节点设置 ACL，仅允许特定用户或标签访问。</li>
+                    <li>Gateway 绑定到 Tailscale 分配的内网 IP，或保持 <code>bind: loopback</code> 仅本机访问，通过 Tailscale 的 funnel/subnet 暴露所需端口。</li>
+                    <li>在 Telegram 通过已配对设备发送「执行 xxx 命令」时，请求会经 Tailscale 加密到达你的 Mac，无需公网 IP 或端口映射。</li>
+                </ol>
+                <pre><code class="language-json">{
+  "gateway": {
+    "port": 18789,
+    "bind": "loopback",
+    "tailscale": {
+      "mode": "on",
+      "resetOnExit": false
+    }
+  }
+}</code></pre>
+                <pre><code class="language-bash"># 安装并启动 Tailscale（macOS）
+brew install tailscale
+sudo tailscale up
+
+# 查看 Tailscale IP
+tailscale ip -4</code></pre>
+            </div>
+
+            <h3 id="uc-life">🍷 六、生活场景应用</h3>
+
+            <div class="quick-ref-card">
+                <h4>案例 17：本地酒窖管理</h4>
+                <p><strong>场景描述：</strong>管理本地酒窖库存和推荐</p>
+                <p><strong>实现方案：</strong></p>
+                <ul>
+                    <li>创建数据库存储酒类信息</li>
+                    <li>设置库存管理技能</li>
+                    <li>实现推荐算法</li>
+                </ul>
+                <p><strong>复刻步骤：</strong></p>
+                <ol>
+                    <li>在工作区创建结构化数据：<code>~/.openclaw/workspace/cellar.json</code> 或 CSV，字段如 name、region、year、quantity、location、notes。</li>
+                    <li>在 TOOLS.md 中说明数据格式与存放路径，让 agent 能通过「读取文件」类能力访问；或安装/编写「读写 JSON/CSV」技能。</li>
+                    <li>在 Telegram 发送：「添加一瓶 2020 年波尔多，数量 2，放在 A 架」「根据今晚吃牛排，推荐一瓶红葡萄酒」「当前库存里还有哪些勃艮第？」</li>
+                </ol>
+                <pre><code class="language-json">[
+  { "name": "Château XXX", "region": "Bordeaux", "year": 2020, "quantity": 2, "location": "A架" }
+]</code></pre>
+                <pre><code class="language-bash"># 初始化数据文件
+echo '[]' > ~/.openclaw/workspace/cellar.json
+
+# 在 Telegram 中发送
+"把 cellar.json 里所有酒列成表，并推荐一款配海鲜的"</code></pre>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>案例 18：自动餐食规划</h4>
+                <p><strong>场景描述：</strong>自动化餐食规划和配送</p>
+                <p><strong>实现方案：</strong></p>
+                <ul>
+                    <li>集成食谱数据库</li>
+                    <li>设置营养分析</li>
+                    <li>连接配送服务 API</li>
+                </ul>
+                <p><strong>复刻步骤：</strong></p>
+                <ol>
+                    <li>在工作区放置食谱数据：如 <code>recipes.json</code> 或 Markdown 列表（菜名、食材、步骤、热量），或在 TOOLS.md 中写明可用的公开食谱 API。</li>
+                    <li>若使用配送 API：在技能配置中填写对应 API Key（如某生鲜平台），并在技能逻辑中实现「根据食谱生成购物清单 → 调用配送接口下单」。</li>
+                    <li>在 Telegram 发送：「本周晚餐计划：3 天中式 2 天西式，控制每天 600 卡以内」「根据今晚的食谱生成购物清单并加入配送车」。</li>
+                </ol>
+                <pre><code class="language-markdown"># 示例：在 workspace 创建 recipes.md
+## 番茄炒蛋
+- 食材：番茄2个、蛋2个、盐
+- 步骤：...
+- 热量：约 200 卡</code></pre>
+                <pre><code class="language-bash">openclaw agent "读取 workspace 下的 recipes.md，为周三周四各推荐一道菜并列出采购清单"</code></pre>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>案例 19：3D 打印机控制</h4>
+                <p><strong>场景描述：</strong>通过聊天控制 3D 打印机</p>
+                <p><strong>实现方案：</strong></p>
+                <ul>
+                    <li>集成 3D 打印机 API</li>
+                    <li>实现文件上传和处理</li>
+                    <li>设置打印队列管理</li>
+                </ul>
+                <p><strong>复刻步骤：</strong></p>
+                <ol>
+                    <li>确认打印机支持网络 API（如 OctoPrint、Klipper API），在局域网内可访问（如 <code>http://192.168.1.100/api</code>）。</li>
+                    <li>安装或编写「调用 3D 打印机 API」技能：在技能配置中填写 <code>baseUrl</code>、<code>apiKey</code>（若需要），实现 status、upload、start print 等调用。</li>
+                    <li>将技能放入 <code>~/.openclaw/skills/</code> 或工作区 <code>skills/</code>，在 SKILL.md 中说明「用户可说：开始打印 xxx.gcode」「查询当前打印进度」。</li>
+                    <li>在 Telegram 发送：「上传并打印 workspace 里的 model.gcode」「当前打印机状态如何？」</li>
+                </ol>
+                <pre><code class="language-json">{
+  "skills": {
+    "printer": {
+      "enabled": true,
+      "baseUrl": "http://192.168.1.100",
+      "apiKey": "YOUR_OCTOPRINT_API_KEY"
+    }
+  }
+}</code></pre>
+                <pre><code class="language-bash"># OctoPrint API 示例
+curl -H "X-Api-Key: YOUR_KEY" http://192.168.1.100/api/printer
+
+# 在 Telegram 中发送
+"查询 3D 打印机状态并汇报进度"</code></pre>
+            </div>
+
+            <div class="quick-ref-card">
+                <h4>案例 20：公共交通自动化</h4>
+                <p><strong>场景描述：</strong>自动化公共交通查询和提醒</p>
+                <p><strong>实现方案：</strong></p>
+                <ul>
+                    <li>集成公共交通 API</li>
+                    <li>设置路线规划</li>
+                    <li>实现实时提醒</li>
+                </ul>
+                <p><strong>复刻步骤：</strong></p>
+                <ol>
+                    <li>查找本地公交/地铁/火车 API（如 GTFS、交通局开放接口），或在 ClawHub 搜索「transit」「bus」「metro」类技能并安装。</li>
+                    <li>在技能配置中填写 API Key（若有）、常用起点/终点站 ID 或坐标；若为固定通勤，可在 TOOLS.md 中写「每日 8:00 查询从 A 到 B 的路线」。</li>
+                    <li>定时触发：cron 在每日 7:30 执行 <code>openclaw agent "查询从家到公司的公交/地铁，若有延误或停运请告警"</code>，结果通过 Telegram 发给自己。</li>
+                </ol>
+                <pre><code class="language-json">{
+  "skills": {
+    "transit": {
+      "enabled": true,
+      "apiKey": "YOUR_TRANSIT_API_KEY",
+      "home": "station_id_or_address",
+      "work": "station_id_or_address"
+    }
+  }
+}</code></pre>
+                <pre><code class="language-bash"># 每日 7:30 推送通勤信息（crontab）
+30 7 * * * openclaw agent "查询今日从家到公司的公共交通首班与推荐班次，有异常请说明" 2>&1 | send_to_telegram.sh</code></pre>
+            </div>
+
+            <h3 id="uc-multiagent">🤖 七、多代理协作</h3>
+
+            <div class="quick-ref-card">
+                <h4>案例 21：14+ 代理编排</h4>
+                <p><strong>场景描述：</strong>使用 14+ 个代理协作完成复杂任务</p>
+                <p><strong>实现方案：</strong></p>
+                <ul>
+                    <li>设计代理层次结构</li>
+                    <li>配置任务分配机制</li>
+                    <li>实现代理间通信</li>
+                </ul>
+                <pre><code class="language-json">{
+  "agents": {
+    "defaults": {
+      "maxConcurrent": 4,
+      "subagents": {
+        "maxConcurrent": 14
+      }
+    }
+  }
+}</code></pre>
+            </div>
+
+            <h3 id="uc-learning">📚 学习路径建议</h3>
+
+            <div class="alert alert-success">
+                <h4>初学者推荐路径：</h4>
+                <ol>
+                    <li><strong>第一步：</strong>设置每日晨间简报（案例 11）- 最简单的项目</li>
+                    <li><strong>第二步：</strong>配置智能日历调度（案例 12）- 学习日历集成</li>
+                    <li><strong>第三步：</strong>添加 GitHub PR 审查（案例 6）- 学习开发工具集成</li>
+                    <li><strong>第四步：</strong>尝试多技能组合项目</li>
+                </ol>
+            </div>
+
+            <h3>实践建议</h3>
+            <ul>
+                <li>✅ <strong>从小开始</strong>：选择一个解决实际问题的自动化项目</li>
+                <li>✅ <strong>迭代构建</strong>：先掌握一个工作流，再添加复杂性</li>
+                <li>✅ <strong>生产测试</strong>：这些不是演示，设置它们 24/7 运行</li>
+                <li>✅ <strong>文档记录</strong>：使用 TOOLS.md 保存配置</li>
+                <li>✅ <strong>持续改进</strong>：随着使用，OpenClaw 会变得更智能</li>
+                <li>✅ <strong>社区支持</strong>：遇到问题时加入 Discord 社区（有 1700+ 技能可用）</li>
+            </ul>
+
+            <h3>获取更多案例</h3>
+            <ul>
+                <li><strong>官方展示</strong>：<a href="https://docs.openclaw.ai/start" target="_blank">OpenClaw Showcase</a></li>
+                <li><strong>社区案例</strong>：<a href="https://clawhub.biz/" target="_blank">ClawHub 技能库</a></li>
+                <li><strong>教程资源</strong>：<a href="http://claw.ist/" target="_blank">Clawist 教程</a></li>
+                <li><strong>Discord 社区</strong>：加入社区获取实时帮助和案例分享</li>
+            </ul>
+        </section>
+
+        <!-- 快速参考 -->
+        <section id="quick-start">
+            <h2>⚡ 快速开始</h2>
+            <div class="quick-ref-card">
+                <pre><code class="language-bash"># 检查状态
+openclaw doctor
+
+# 启动服务
+openclaw gateway start
+
+# 发送消息
+openclaw agent "你的问题"</code></pre>
+            </div>
+        </section>
+
+        <!-- 常用命令 -->
+        <section id="commands">
+            <h2>📋 常用命令</h2>
+
+            <h3>配置与诊断</h3>
+            <pre><code class="language-bash">openclaw doctor                    # 检查配置
+openclaw doctor --fix              # 自动修复
+openclaw configure                 # 交互式配置
+openclaw --version                 # 查看版本</code></pre>
+
+            <h3>Gateway 管理</h3>
+            <pre><code class="language-bash">openclaw gateway start            # 启动
+openclaw gateway stop             # 停止
+openclaw gateway restart          # 重启
+openclaw gateway status          # 状态
+openclaw gateway logs             # 日志</code></pre>
+
+            <h3>Agent 使用</h3>
+            <pre><code class="language-bash">openclaw agent "问题"              # 发送消息
+openclaw agent "问题" --think 0   # 快速模式
+openclaw agent "问题" --think 2   # 深度思考</code></pre>
+
+            <h3>技能管理</h3>
+            <pre><code class="language-bash">openclaw skills list              # 列出技能
+openclaw skills install &lt;name&gt;    # 安装技能
+openclaw skills info &lt;name&gt;       # 技能详情</code></pre>
+
+            <h3>模型管理</h3>
+            <pre><code class="language-bash">openclaw models status            # 模型状态
+openclaw auth add &lt;provider&gt;      # 添加认证
+openclaw auth list                # 列出认证</code></pre>
+
+            <h3>配对管理</h3>
+            <pre><code class="language-bash">openclaw pairing list telegram     # 查看配对请求
+openclaw pairing approve &lt;code&gt;   # 批准配对</code></pre>
+        </section>
+
+        <!-- 配置文件 -->
+        <section id="config-files">
+            <h2>⚙️ 配置文件位置</h2>
+            <ul>
+                <li><code>~/.openclaw/openclaw.json</code> - 主配置文件</li>
+                <li><code>~/.openclaw/workspace/</code> - 工作区目录</li>
+                <li><code>~/.openclaw/logs/</code> - 日志目录</li>
+            </ul>
+
+            <h3>常见配置</h3>
+
+            <h4>Telegram 配置</h4>
+            <pre><code class="language-json">{
+  "channels": {
+    "telegram": {
+      "enabled": true,
+      "botToken": "YOUR_TOKEN",
+      "dmPolicy": "open",
+      "allowFrom": ["*"],
+      "proxy": "http://127.0.0.1:7890"
+    }
+  }
+}</code></pre>
+
+            <h4>模型配置</h4>
+            <pre><code class="language-json">{
+  "agents": {
+    "defaults": {
+      "model": {
+        "primary": "openai/gpt-4",
+        "fallbacks": ["openai/gpt-3.5-turbo"]
+      }
+    }
+  }
+}</code></pre>
+        </section>
+
+        <!-- 检查清单 -->
+        <section id="checklist">
+            <h2>📝 配置检查清单</h2>
+            <ul class="checklist">
+                <li class="checked">Node.js 版本 ≥ v25.x</li>
+                <li class="checked">Gateway 服务正在运行</li>
+                <li class="checked">Telegram Bot Token 已配置</li>
+                <li class="checked">模型 API Key 已配置</li>
+                <li class="checked">代理配置正确（如需要）</li>
+                <li class="checked"><code>dmPolicy</code> 设置正确</li>
+                <li class="checked">运行 <code>openclaw doctor</code> 无错误</li>
+            </ul>
+
+            <h3>故障排除速查表</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>问题</th>
+                        <th>解决方案</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Telegram 连接失败</td>
+                        <td>升级 Node.js 到 v25.x</td>
+                    </tr>
+                    <tr>
+                        <td>代理配置错误</td>
+                        <td>使用字符串格式：<code>"proxy": "http://127.0.0.1:7890"</code></td>
+                    </tr>
+                    <tr>
+                        <td>Bot 不响应</td>
+                        <td>检查 <code>dmPolicy</code> 和 <code>allowFrom</code> 配置</td>
+                    </tr>
+                    <tr>
+                        <td>Gateway 无法启动</td>
+                        <td>运行 <code>openclaw doctor --fix</code></td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- 命令速查表 -->
+        <section>
+            <h2>📖 命令速查表</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>命令</th>
+                        <th>说明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>openclaw doctor</code></td>
+                        <td>诊断配置问题</td>
+                    </tr>
+                    <tr>
+                        <td><code>openclaw doctor --fix</code></td>
+                        <td>自动修复配置</td>
+                    </tr>
+                    <tr>
+                        <td><code>openclaw gateway start</code></td>
+                        <td>启动 gateway</td>
+                    </tr>
+                    <tr>
+                        <td><code>openclaw gateway restart</code></td>
+                        <td>重启 gateway</td>
+                    </tr>
+                    <tr>
+                        <td><code>openclaw gateway status</code></td>
+                        <td>查看状态</td>
+                    </tr>
+                    <tr>
+                        <td><code>openclaw gateway logs</code></td>
+                        <td>查看日志</td>
+                    </tr>
+                    <tr>
+                        <td><code>openclaw agent "问题"</code></td>
+                        <td>发送消息给 agent</td>
+                    </tr>
+                    <tr>
+                        <td><code>openclaw skills list</code></td>
+                        <td>列出技能</td>
+                    </tr>
+                    <tr>
+                        <td><code>openclaw models status</code></td>
+                        <td>查看模型状态</td>
+                    </tr>
+                    <tr>
+                        <td><code>openclaw pairing list</code></td>
+                        <td>查看配对请求</td>
+                    </tr>
+                    <tr>
+                        <td><code>openclaw configure</code></td>
+                        <td>交互式配置</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- 资源链接 -->
+        <section>
+            <h2>🔗 资源链接</h2>
+            <ul>
+                <li><strong>官方文档</strong>：<a href="https://docs.openclaw.ai" target="_blank">https://docs.openclaw.ai</a></li>
+                <li><strong>GitHub</strong>：<a href="https://github.com/openclaw/openclaw" target="_blank">https://github.com/openclaw/openclaw</a></li>
+                <li><strong>ClawHub（技能库）</strong>：<a href="https://clawhub.ai" target="_blank">https://clawhub.ai</a></li>
+                <li><strong>社区支持</strong>：Telegram / Discord 群组</li>
+            </ul>
+
+            <h3>更新 OpenClaw</h3>
+            <pre><code class="language-bash">npm update -g openclaw
+openclaw gateway restart</code></pre>
+        </section>
+
+        <!-- 结语 -->
+        <section>
+            <h2>🎉 结语</h2>
+            <p>恭喜！你已经掌握了 OpenClaw 的核心功能和使用方法。</p>
+
+            <h3>下一步建议：</h3>
+            <ol>
+                <li>探索更多技能：<code>openclaw skills list</code></li>
+                <li>创建自定义技能</li>
+                <li>配置多个通道</li>
+                <li>优化性能和配置</li>
+                <li>加入社区，分享经验</li>
+            </ol>
+
+            <div class="alert alert-success">
+                <strong>记住：</strong>
+                <ul>
+                    <li>定期运行 <code>openclaw doctor</code> 检查配置</li>
+                    <li>备份重要配置</li>
+                    <li>查看日志排查问题</li>
+                    <li>保持 OpenClaw 更新</li>
+                </ul>
+            </div>
+
+            <p style="margin-top: 2rem; text-align: center; opacity: 0.7;">
+                祝你使用愉快！🦞<br>
+                <small>最后更新：2026-02-13 | OpenClaw 版本：2026.2.9</small>
+            </p>
+        </section>
+    </main>
+
+    <!-- 返回顶部按钮 -->
+    <button class="back-to-top" id="backToTop" onclick="scrollToTop()">↑</button>
+
+    <!-- 脚本 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"></script>
+    <script>
+        // 代码高亮
+        hljs.highlightAll();
+
+        // 导航高亮（支持一级和二级菜单）
+        const scrollTargets = document.querySelectorAll('section[id], h3[id]');
+        const navLinks = document.querySelectorAll('.nav-link');
+        const navLinksSub = document.querySelectorAll('.nav-link-sub');
+
+        function updateActiveNav() {
+            let current = '';
+            scrollTargets.forEach(el => {
+                const top = el.offsetTop;
+                if (window.pageYOffset >= top - 200) {
+                    current = el.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + current) {
+                    link.classList.add('active');
+                }
+            });
+            navLinksSub.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + current) {
+                    link.classList.add('active');
+                }
+            });
+        }
+
+        window.addEventListener('scroll', updateActiveNav);
+        updateActiveNav();
+
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // 返回顶部按钮
+        const backToTopBtn = document.getElementById('backToTop');
+        window.addEventListener('scroll', () => {
+            if (window.pageYOffset > 300) {
+                backToTopBtn.classList.add('show');
+            } else {
+                backToTopBtn.classList.remove('show');
+            }
+        });
+
+        function scrollToTop() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        }
+
+        // 搜索功能
+        const searchInput = document.getElementById('searchInput');
+        searchInput.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const sections = document.querySelectorAll('section');
+            
+            sections.forEach(section => {
+                const text = section.textContent.toLowerCase();
+                if (text.includes(searchTerm) || searchTerm === '') {
+                    section.style.display = 'block';
+                } else {
+                    section.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
